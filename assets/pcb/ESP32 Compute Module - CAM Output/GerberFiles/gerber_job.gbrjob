@@ -1,0 +1,24 @@
+{
+    "Header": {
+        "Comment": "All values are metric (mm)",
+        "CreationDate": "2026-12-06T14:52:14Z",
+        "GenerationSoftware": {
+            "Application": "Fusion Electronics",
+            "Vendor": "Autodesk",
+            "Version": "9.7.0"
+        },
+        "Part": "Single"
+    },
+    "Overall": {
+        "BoardThickness": 1.57,
+        "LayerNumber": 2,
+        "Name": {
+            "ProjectId": "Handwheel - ESP32 Compute Modulele"
+        },
+        "Owner": "thor t schueler <thor.t.schueler@outlook.com>",
+        "Size": {
+            "X": 53.264,
+            "Y": 56.886
+        }
+    }
+}

@@ -8,14 +8,14 @@
 // To ship a change to this file or to offline.html, bump VERSION: the browser fetches sw.js on every start
 // and installs the new worker, which replaces the old cache.
 
-const VERSION = 'v3';
+const VERSION = 'v4';
 const CACHE_PREFIX = 'wheel-offline-';
 const CACHE = CACHE_PREFIX + VERSION;
 const FETCH_TIMEOUT_MS = 8000;
 
 const OFFLINE_URL = new URL('offline.html', self.registration.scope).href;
 // Kept short and fetched one after the other: the wheel's web server is small and drops large replies when several are in flight.
-const PRECACHE = ['offline.html', 'icons/favicon.svg']
+const PRECACHE = ['offline.html', 'icons/icon-192x192.png', 'icons/favicon.svg']
   .map((p) => new URL(p, self.registration.scope).href);
 
 self.addEventListener('install', (event) => {
@@ -36,9 +36,13 @@ function isUnreachable(response) {
   return response.status === 502 || response.status === 503 || response.status === 504;
 }
 
+// This worker's own cache, never another cache on the origin.
+function offlineCache() {
+  return caches.open(CACHE);
+}
+
 function offlinePage() {
-  // read from this worker's own cache, never from another cache on the origin
-  return caches.open(CACHE).then((cache) => cache.match(OFFLINE_URL));
+  return offlineCache().then((cache) => cache.match(OFFLINE_URL));
 }
 
 // The offline page with its "not saved" note switched on, for a form post the wheel did not answer.
@@ -61,6 +65,13 @@ self.addEventListener('fetch', (event) => {
   // Only page loads and the save of the config form (navigations) get the offline fallback. Downloads and
   // sub-resources go straight to the network untouched.
   if (request.mode !== 'navigate') {
+    // The offline page is shown while the wheel does not answer, so the files it uses (its icon) have to come from the
+    // cache too; the browser does not look into this worker's cache by itself.
+    if (request.method === 'GET' && PRECACHE.includes(request.url)) {
+      event.respondWith(
+        offlineCache().then((cache) => cache.match(request)).then((hit) => hit || fetch(request))
+      );
+    }
     return;
   }
   if (request.method === 'POST') {

@@ -123,13 +123,16 @@ Pull the current `master` before you flash. The firmware and the bridge are deve
 
 ## Configuration
 
-On first start the handwheel connects to the WiFi that you have configured and serves its configuration page at `http://cnc-handwheel/` (the hostname is configurable). The page is installable as a PWA; the files for that are in [`assets/pwa`](assets/pwa). Settings include:
+The handwheel serves its own configuration page on your WiFi (by default at `http://cnc-handwheel/`), and the page can be installed as an app. It covers:
 
-* WiFi (and whether WiFi is paused while a Bluetooth client is connected, which frees heap for the Bluetooth stack), the Bluetooth device name (`CNC Handwheel` by default) and the serial speed
-* the commands behind the keys and the spindle toggle
-* **Accept status**: use the position reported by the bridge instead of locally counted detents
-* **Cancel jog on change**: send a Grbl jog cancel when direction or axis changes (leave it off when the bridge is in the path)
-* suppress logging and status reports for direct connections without a bridge
+* WiFi and Bluetooth, including pausing WiFi while a Bluetooth host is connected
+* the commands behind the twelve keys, with toggle commands such as the spindle and automatic zeroing of the wheel's position
+* the serial speed and how the wheel works with the CNCjs bridge or directly with a sender
+
+<p align="center">
+  <a href="Config.md"><img src="assets/docs/config.png" width="300" alt="The configuration page"></a><br>
+  <sub>The configuration page, installed as an app. Everything is explained in <a href="Config.md"><b>Config.md</b></a>, including <a href="Config.md#installing-as-an-app-pwa">installing it as an app</a>, <a href="Config.md#why-there-is-no-https-on-the-wheel">why the wheel itself does not use HTTPS</a> and <a href="Config.md#caddy-as-the-https-proxy">how to put Caddy in front of it</a>.</sub>
+</p>
 
 The icons and the splash screen of the display are in [`assets/icons`](assets/icons); [`tools`](tools) has the scripts that turn them and the PWA assets into code.
 
@@ -150,7 +153,9 @@ The icons and the splash screen of the display are in [`assets/icons`](assets/ic
 | [`assets/assembly`](assets/assembly/README.md) | Case, assembly model and renderings |
 | [`assets/pcb`](assets/pcb/README.md) | PCB designs, renderings, Gerbers, milling programs |
 | [`assets/schematics`](assets/schematics/README.md) | Schematics and bills of materials |
-| [`assets/docs`](assets/docs) | Photograph and screen shot used in this README |
+| [`assets/pwa`](assets/pwa) | Manifest, icons, service worker and offline page of the configuration app |
+| [`assets/docs`](assets/docs) | Photograph and screen shots used in this README |
+| [`Config.md`](Config.md) | The configuration page, installing it as an app, HTTPS with Caddy |
 
 ## Important note: UART clock and 230400 baud
 

@@ -8,7 +8,7 @@ Two boards make up the electronics. Both were designed in Autodesk Fusion (Elect
 | Fusion design | [`Carrier Board.f3z`](Carrier%20Board.f3z) (29 MB) | [`ESP32 Compute Module.f3z`](ESP32%20Compute%20Module.f3z) (16 MB) |
 | Schematic | [PDF](../schematics/Handwheel%20-%20Carrier%20Board%20-%20Schematic.pdf) | [PDF](../schematics/Handwheel%20-%20ESP32%20Compute%20Module%20-%20Schematic.pdf) |
 | BOM | [xlsx](../schematics/Handwheel%20-%20Carrier%20Board%20-%20BOM.xlsx) | [xlsx](../schematics/Handwheel%20-%20ESP32%20Compute%20Module%20-%20BOM.xlsx) |
-| Gerbers, drill, pick and place | [`Carrier PCB - CAM Output`](Carrier%20PCB%20-%20CAM%20Output/) | not included yet |
+| Gerbers, drill, pick and place | [`Carrier PCB - CAM Output`](Carrier%20PCB%20-%20CAM%20Output/) [`ESP32 Compute Module - CAM Output`](ESP32%20Compute%20Module%20-%20CAM%20Output/) |
 | Milling programs | [Top](Carrier%20PCB%20-%20CNC%20-%20Top/), [Bottom](Carrier%20PCB%20-%20CNC%20-%20Bottom/) | [Top](ESP32%20Compute%20Module%20-%20CNC%20-%20Top/), [Bottom](ESP32%20Compute%20Module%20-%20CNC%20-%20Bottom/) |
 
 Both boards have through-hole and surface-mount parts on the top and the bottom. The renderings below are exported from the Fusion designs.
@@ -48,9 +48,9 @@ The compute module is a small board carrying the ESP32-WROOM-32E, the display he
 
 ## Manufacturing
 
-### Ordering the carrier board
+### Ordering the boards
 
-[`Carrier PCB - CAM Output`](Carrier%20PCB%20-%20CAM%20Output/) is a complete package for a board house:
+[`Carrier PCB - CAM Output`](Carrier%20PCB%20-%20CAM%20Output/) is a complete package for a board house (the compute module's package has the same structure):
 
 | Folder | Content |
 |:--|:--|
@@ -60,7 +60,9 @@ The compute module is a small board carrying the ESP32-WROOM-32E, the display he
 
 Board data from `gerber_job.gbrjob`: 2 copper layers, 1.57 mm thick, 109.98 × 80 mm, exported from Fusion Electronics on 2026-12-04 in RS-274X (metric). The drill file holds 207 holes in nine tool sizes (0.64 to 3.0 mm) in a single file, plated and non-plated holes together; the files use plain names (`copper_top.gbr`, `profile.gbr`, …) without the X2 layer attributes, so some fabs need the layers assigned by hand when you upload.
 
-Zip the `GerberFiles` and `DrillFiles` folders and upload them to the fab. No Gerbers are included for the compute module; export them from [`ESP32 Compute Module.f3z`](ESP32%20Compute%20Module.f3z) if you want to order it.
+Zip the `GerberFiles` and `DrillFiles` folders and upload them to the fab.
+
+The compute module has the same package in [`ESP32 Compute Module - CAM Output`](ESP32%20Compute%20Module%20-%20CAM%20Output/), exported on 2026-12-06: 2 copper layers, 1.57 mm thick, 53.26 × 56.89 mm, and 103 holes in three sizes (0.65, 0.8 and 1.016 mm) in one drill file. The same fab notes apply. The part list file is spelled `Handwheel - ESP32 Compute Modulele.txt` in the repository.
 
 ### Milling the boards yourself
 

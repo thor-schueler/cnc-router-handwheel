@@ -15,11 +15,13 @@ How the handwheel goes together: the case, the two circuit boards, the display, 
 | [`Handwheel Assembly.3mf`](Handwheel%20Assembly.3mf) (10 MB) | The whole assembly as one 3MF mesh, for viewing in any 3D viewer |
 | [`bottom.3mf`](bottom.3mf) | The bottom lid of the case |
 | [`frame.3mf`](frame.3mf) | The frame (the wall of the case) |
-| [`cover.3mf`](cover.3mf) | The cover plate with the cut-outs for the display, keys, selectors and the e-stop |
+| [`cover.3mf`](cover.3mf) | The cover plate with the cut-outs for the display, keys, selectors and the e-stop. This is the **printable** cover; the machined aluminium cover is made from [`Cover CAM`](Cover%20CAM/) |
+| [`Cover CAM`](Cover%20CAM/) | G-code to machine the cover from 1/16″ aluminium bar |
+| [`Button Cap CAM`](Button%20Cap%20CAM/), [`Button Cap Engraving.f3z`](Button%20Cap%20Engraving.f3z) | G-code and the Fusion source for engraving the button caps from two-layer engraving sheet |
 | [`pcb-carrier-and-compute-top.mp4`](pcb-carrier-and-compute-top.mp4), [`…-bottom.mp4`](pcb-carrier-and-compute-bottom.mp4) | Turntable videos of the two boards stacked, seen from the top and bottom |
 | `*.png` | The renderings used on this page |
 
-The three single-part `3mf` files are ready to be sliced or sent to a CNC toolpath generator. Which process you use for each part is up to you; see [Materials](#materials-in-the-prototype).
+The single-part `3mf` files are ready to be sliced and printed. For the cover there is also a machined aluminium version, described in [Cover](#cover) below.
 
 The boards themselves, their manufacturing files and the schematics are described in [`../pcb`](../pcb/README.md) and [`../schematics`](../schematics/README.md).
 
@@ -64,9 +66,37 @@ The images are in the order in which the parts are put together.
 
 Then put the cover plate on and close the case with the screws around the edge. The final result is the [rendering at the top of this page](#assembly) and the photograph in the [project README](../../README.md).
 
-## Materials in the prototype
+## Cover
 
-The photograph in the project README shows an aluminium cover plate on the case. The part files above are the geometry only; choose the material and process that suit your shop.
+The cover can be made in two ways:
+
+| | Machined aluminium (recommended) | 3D printed |
+|:--|:--|:--|
+| Source | [`Cover CAM`](Cover%20CAM/) | [`cover.3mf`](cover.3mf) |
+| Material | 1/16″ (1.6 mm) aluminium bar | any filament you print the frame and bottom in |
+| Result | Stiff, flat, and the engraved legends stay sharp. This is the cover in the photograph | Fine for people without a CNC |
+
+The aluminium cover is cut in three programs, run in this order on work offset G54. The part measures about 251 × 128 mm. The depths in the files are measured from the top of the stock, so the plate is cut through with the cutouts going about 0.1 mm and the border about 0.35 mm into the sacrificial board:
+
+| Order | File | Tool | Depth | Spindle |
+|:--|:--|:--|:--|:--|
+| 1 | [`Engrave - V-bit.nc`](Cover%20CAM/Engrave%20-%20V-bit.nc) | 30° chamfer mill, 3.125 mm | 0.15 mm | `S20000` |
+| 2 | [`Cutouts - 1.5mm.nc`](Cover%20CAM/Cutouts%20-%201.5mm.nc) | 1/16″ (1.588 mm) flat end mill | -1.688 mm | `S11999` |
+| 3 | [`Border - 1.5mm.nc`](Cover%20CAM/Border%20-%201.5mm.nc) | 1/16″ (1.588 mm) flat end mill | -1.938 mm | `S11999` |
+
+Engrave first and cut the outline last, so the plate stays held while it is engraved. Keep clamps out of the cutting paths, and read the tool and depth comments at the top of each file before the first run.
+
+## Button caps
+
+The twelve key caps are engraved from a two-layer engraving sheet: ABS with a red body and a white top layer (sold as "engraving plastic" or "two-color engraving sheet"). The legend is cut through the white layer so the red shows through. The Fusion source is [`Button Cap Engraving.f3z`](Button%20Cap%20Engraving.f3z); the G-code is in [`Button Cap CAM`](Button%20Cap%20CAM/), in two sets that are each run in this order:
+
+| Order | File (replace *N* by 1 or 2) | Tool | Depth |
+|:--|:--|:--|:--|
+| 1 | `Button Cap Set N - Engrave - 0.4mm.nc` | 0.4 mm | 0.3 mm |
+| 2 | `Button Cap Set N - Edge - 0.4mm.nc` | 0.4 mm | 0.3 mm |
+| 3 | `Button Cap Set N - Cutout - 1.5mm.nc` | 1.5 mm flat end mill | 1.3 mm |
+
+The engraving files are large (up to 18,000 lines). Spindle speed is `S24000` in all of them. Check the depths against the thickness of your sheet before the first run.
 
 ## Notes
 

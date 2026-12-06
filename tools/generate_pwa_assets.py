@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Generates src/config/pwa_assets.h from the files in assets/pwa: the service worker, offline page, manifest
 and icons that the configuration web server hands out so the page can be installed as an app (served over HTTPS
-by a reverse proxy, see docs/pwa.md). Run from the repository root after changing anything in assets/pwa:
+by a reverse proxy, see docs/config.md). Run from the repository root after changing anything in assets/pwa:
 
-    python3 tools/gen_pwa_assets.py
+    python3 tools/generate_pwa_assets.py
 
 Bump VERSION in assets/pwa/sw.js when sw.js or offline.html change, so browsers replace their cached copy.
 """

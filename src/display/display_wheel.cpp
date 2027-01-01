@@ -541,9 +541,12 @@ void DISPLAY_Wheel::write_battery_status(BatteryStatus_t status)
     static float last_vcell = 0.0;
     static float last_c_rate = 0.0;
 
-    // display the correct gauge icon. 
+    // display the correct gauge icon. Both icons are bitmaps with a full green fill baked in, so 
+    // redrawing one wipes the fill and the fill and the percentage below must be drawn again.
+    bool icon_redrawn = false;
     if(is_first || status.charging != last_charging)
     {
+      icon_redrawn = true;
       last_charging = status.charging;
       if(status.charging)
       {
@@ -559,15 +562,16 @@ void DISPLAY_Wheel::write_battery_status(BatteryStatus_t status)
     set_text_size(1);
       
     // fill the gauge according to the state of charge
-    if(is_first || status.state_of_charge != last_state_of_charge)
+    if(icon_redrawn || is_first || status.state_of_charge != last_state_of_charge)
     {
       last_state_of_charge = status.state_of_charge;
       uint8_t fillWidth = (uint8_t)((status.state_of_charge * 17.0)/100.0);
-      if(fillWidth != last_fill_width)
+      if(icon_redrawn || fillWidth != last_fill_width)
       {
         last_fill_width = fillWidth;
-        fill_rect(42, 303, 17, 8, 0x0);
-        fill_rect(42, 303, fillWidth, 8, RGB_to_565(40,135,0));
+        // the inside of the icon is 17 x 8 pixels at x 40 (icon x 27 + 13), y 303; drawing from x 42 cut into the right border
+        fill_rect(40, 303, 17, 8, 0x0);
+        if(fillWidth > 0) fill_rect(40, 303, fillWidth, 8, RGB_to_565(40,135,0));   // an empty battery stays empty
       }
 
       // write actual soc percentage
@@ -610,6 +614,8 @@ void DISPLAY_Wheel::write_battery_status(BatteryStatus_t status)
       print_time_string(status.time_to_empty, 79, 303);
     else
       draw_glyph_string("", 79, 303, 105, lcars_small, LCARS_VALUE_TEXT, LCARS_CELL_BG, false);
+
+    is_first = false;   // was never cleared, so the icon was redrawn (full) on every update but the fill only when it changed
   }
 
 /**

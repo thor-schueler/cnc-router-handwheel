@@ -1,0 +1,13 @@
+type(scope): subject in the imperative, under about 72 characters
+
+<Paragraph: what was wrong, in terms of what happens (not what the code looks like).>
+
+<Paragraph or bullets: what the change does and why this way. Mention the decision
+that could have gone the other way.>
+
+- <behaviour change 1>
+- <behaviour change 2>
+
+<Anything not covered or to check on the hardware.>
+
+<attribution trailers exactly as the harness gives them>

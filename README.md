@@ -117,7 +117,17 @@ arduino-cli compile --profile esp32 .
 arduino-cli upload  --profile esp32 -p /dev/ttyUSB0 .
 ```
 
-Flashing works over the USB-B connector; the CH340C and the two transistors on the carrier board toggle EN and IO0 for you. The `test` folder contains host-side unit tests for the host link, the status handling and the stack watch.
+Flashing works over the USB-B connector; the CH340C and the two transistors on the carrier board toggle EN and IO0 for you.
+
+### Tests and checks
+
+The `test` folder contains host-side unit tests for the host link, the status handling and the stack watch. They build with g++ and need no Arduino toolchain, because `test/shim` has stand-ins for the Arduino, Bluetooth and FreeRTOS headers:
+
+```bash
+test/run_tests.sh
+```
+
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs the same script (job `host-tests`) and compiles the sketch for the ESP32 (job `firmware-build`, core and libraries as in the table above) on every pull request and every push to `master`. The compiled `.bin` is kept as a build artifact for 14 days.
 
 Pull the current `master` before you flash. The firmware and the bridge are developed together, and an older build can behave differently from what the bridge expects (for example in the spindle handling).
 

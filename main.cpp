@@ -307,12 +307,14 @@ void setup()
   Logger.Info(F("... Startup"));
   config.Print();
 
-  // 
-  // Configuration Mode
   //
+  // Configuration Mode: only the decision is taken here, the pin is read before anything else uses it. Joining the WiFi 
+  // (or starting the access point) comes after the screen is up, see below.
+  //
+  bool start_config = false;
   if(AP_ENABLE_PIN == 0)
   {
-    ap_only = !config.StartConfigMode();
+    start_config = true;
   }
   else
   {
@@ -322,7 +324,7 @@ void setup()
     {
       Logger.Info_f(F("Config mode enabled. Pull GPIO%i high to disable the Config mode."), AP_ENABLE_PIN);
       config_mode = true;
-      ap_only = !config.StartConfigMode();
+      start_config = true;
     }
     else
     {
@@ -331,7 +333,27 @@ void setup()
     }
   }
 
+  //
+  // The screen and the input tasks come first. Joining the WiFi in configuration mode can take 10 to 20 seconds (two 
+  // attempts of about 10 seconds each when the network is slow or gone), and the wheel used to show nothing until then.
+  //
   wheel = new Wheel();
+
+  //
+  // Configuration mode: join the stored WiFi as a station and serve the page there, or fall back to the access point. 
+  // This still finishes before Bluetooth starts below: WiFi and Bluetooth must not initialise at the same time, and the 
+  // page's web server needs the memory before the Bluetooth stack takes its share. What changed is only that the screen
+  // is up and says what is going on while it waits.
+  //
+  if(start_config)
+  {
+    if(config.ssid.isEmpty()) wheel->write_status_message(F("Configuration mode: starting the access point"));
+    else wheel->write_status_message(F("Configuration mode: joining WiFi %s..."), config.ssid.c_str());
+    ap_only = !config.StartConfigMode();
+    if(ap_only) wheel->write_status_message(F("Access point %s: http://%s/"), WiFi.softAPSSID().c_str(), WiFi.softAPIP().toString().c_str());
+    else wheel->write_status_message(F("Configuration page: http://%s/"), WiFi.localIP().toString().c_str());
+  }
+
   // The connector keeps the WiFi up (and sets the time), also after configuration mode joined the WiFi. It stays off 
   // only while the access point is serving the page: connecting would bring the station up next to it again.
   if(config.enable_wifi && !ap_only)

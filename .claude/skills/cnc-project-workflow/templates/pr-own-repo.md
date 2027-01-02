@@ -1,6 +1,6 @@
 # <type>(<scope>): <subject, imperative, no full stop>
 
-<!-- Write it as the user, in the first person. -->
+<!-- Write it from the user's perspective, but not in the first person (no "I", no "we"): "Adds ...", "The gauge is redrawn ...". -->
 <Follow-up to #NN. Only when it is one.>
 
 ## Problem

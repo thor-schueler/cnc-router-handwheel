@@ -21,7 +21,7 @@ How the user wants Claude to work with him on this project. Everything here was 
 ## Commit messages and PR text
 
 - Always detailed, in markdown, easy to copy including the formatting.
-- Write them from the user's perspective, in the first person ("I changed...", "I tested..."), because he submits them under his name. Do not put in what Claude could not do but he will have done (compiling, flashing, running the machine). Only claim tests that were run.
+- Write them from the user's perspective, because he submits them under his name, but not in the first person: no "I" and no "we". Use the plain voice of a PR ("The gauge is redrawn only when ...", "Adds ...", "Tests: 13 pass"), not "I changed...". Do not put in what Claude could not do but he will have done (compiling, flashing, running the machine). Only claim tests that were run.
 - Commit: `type(scope): subject` (conventional commits), a body that says what was wrong and what the change does, trailers last.
 - PR text for his own repos: see `templates/pr-own-repo.md`. For cncjs: `templates/pr-cncjs.md`.
 - End commit messages and PR descriptions with the attribution lines that the harness gives in its system reminder, exactly as given.

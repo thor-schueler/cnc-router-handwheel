@@ -1,4 +1,4 @@
-<!-- Write it as the user, first person. List only tests that were run. Title: type(scope): subject, for example feat(widgets/Console): honor echo: false to hide a command and its reply.
+<!-- Write it from the user's perspective, but not in the first person (no "I", no "we"): "Adds ...", "The console shows ...". List only tests that were run. Title: type(scope): subject, for example feat(widgets/Console): honor echo: false to hide a command and its reply.
      Open the PR first, then add .changeset/cncjs-pr-<number>.md on the same branch. Chore PRs get no changeset. -->
 
 ## Summary

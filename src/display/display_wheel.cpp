@@ -4,8 +4,11 @@
 // OR BREAKOUT BOARD USAGE.
 
 #include <SPI.h>
+#include <cstdio>
+#include <cstring>
 #include "display_wheel.h"
 #include "../logging/SerialLogger.h"
+#include "../../version.h"
 
 // The colours (LCARS_CELL_BG, LCARS_PANEL_BG, LCARS_VALUE_TEXT, LCARS_ORANGE) are in display_wheel.h.
 // The panel channel values are exact on the 5-6-5 grid that fill_rect() uses and on the 6-bit grid of the images, 
@@ -54,6 +57,7 @@ void DISPLAY_Wheel::init()
     draw_background(lcars, lcars_size);
     draw_image(splash, splash_size, w_area_x1, w_area_y1, w_area_x2-w_area_x1, w_area_y2-w_area_y1);
     write_connection_status(false, false, false);
+    write_version();
 
     Logger.Info(F("Attempting allocation of screen scrolling memory buffer..."));
     Logger.Info_f(F("....Largest free block: %d"), heap_caps_get_largest_free_block(MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT));
@@ -462,6 +466,41 @@ static void format_fixed3(float v, char* out, size_t n)
     size_t o = 0;
     while(len > 0 && o + 1 < n) out[o++] = tmp[--len];
     out[o] = 0;
+}
+
+/**
+ * @brief Writes the firmware version to the blue strip in the left column. See the declaration.
+ */
+void DISPLAY_Wheel::write_version()
+{
+    // The strip is 13 pixels high, its right end is at x=131 and its left end curves in from x=30 (top) to x=14 (bottom).
+    constexpr int16_t X = 38, Y = 115, W = 90;
+
+    // FW_BUILD_COMMIT is the short commit, followed by * if there were uncommitted changes.
+    char hash[12];
+    strncpy(hash, FW_BUILD_COMMIT, sizeof(hash) - 1);
+    hash[sizeof(hash) - 1] = 0;
+    bool dirty = false;
+    size_t len = strlen(hash);
+    if(len > 0 && hash[len - 1] == '*') { dirty = true; hash[--len] = 0; }
+
+    char text[32];
+    if(FW_BUILD_NUMBER == 0 && !dirty && strcmp(hash, "unknown") != 0)
+    {
+        snprintf(text, sizeof(text), "v%d.%d.%d", FW_VERSION_MAJOR, FW_VERSION_MINOR, FW_VERSION_PATCH);
+    }
+    else
+    {
+        // shorten the commit, but never below 4 characters, until the text fits
+        while(true)
+        {
+            snprintf(text, sizeof(text), "%d.%d.%d.%u+%s%s", FW_VERSION_MAJOR, FW_VERSION_MINOR, FW_VERSION_PATCH, 
+                     (unsigned)FW_BUILD_NUMBER, hash, dirty ? "*" : "");
+            if(glyph_string_width(text, lcars_small) <= W || len <= 4) break;
+            hash[--len] = 0;
+        }
+    }
+    draw_glyph_string(text, X, Y, W, lcars_small, 0xffff, RGB_to_565(32,96,252), true);
 }
 
 /**

@@ -6,6 +6,7 @@
     "sketch": "cnc-router-handwheel.ino",
     "programmer": "esptool",
     "__prebuild": "@if exist .build (rd /s /q .build)",
+    "prebuild": "python.exe ./build_number.py",
     "postbuild": " ",
     "buildPreferences": [
         [

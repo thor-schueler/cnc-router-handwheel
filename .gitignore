@@ -33,3 +33,6 @@
 
 # Build
 build/
+# Version scripts (build_number.py writes version_build.h before each build)
+version_build.h
+__pycache__/

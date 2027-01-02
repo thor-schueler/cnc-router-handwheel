@@ -30,6 +30,7 @@
 #include "src/display/display_wheel.h"
 #include "src/connection_monitor/connection_monitor.h"
 #include "src/battery_gauge/battery_gauge.h"
+#include "version.h"
 #include "src/wheel/wheel.h"
 #include "src/status/stack_watch.h"
 #include "src/status/status_format.h"
@@ -297,7 +298,7 @@ void setup()
   //
   // Startup
   //
-  Logger.Info_f(F("Copyright 2024, Thor Schueler, Firmware Version: %s"), "0.00.00");
+  Logger.Info_f(F("Copyright 2024, Thor Schueler, Firmware Version: %d.%d.%d.%u+%s"), FW_VERSION_MAJOR, FW_VERSION_MINOR, FW_VERSION_PATCH, (unsigned)FW_BUILD_NUMBER, FW_BUILD_COMMIT);
   Logger.Info_f(F("Loop task stack size: %i"), getArduinoLoopTaskStackSize());
   Logger.Info_f(F("Loop task stack high water mark: %i"), uxTaskGetStackHighWaterMark(NULL));
   Logger.Info_f(F("Total heap: %d"), ESP.getHeapSize()); 

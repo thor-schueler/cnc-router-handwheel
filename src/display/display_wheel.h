@@ -138,6 +138,15 @@ class DISPLAY_Wheel:public DISPLAY_SPI
 		void write_connection_status(bool has_usb, bool has_wifi, bool has_bt);
 
 		/**
+		 * @brief Writes the firmware version to the blue strip in the left column, right aligned.
+		 * @details A release build (build number 0, no uncommitted changes, built from a git checkout) shows as v0.2.0. Any other build shows 
+		 * major.minor.patch.build+commit, with a * after the commit if there were uncommitted changes, so a 
+		 * test build cannot be taken for a release. The commit is shortened if the text does not fit.
+		 * The version does not change while the firmware runs, so init() draws it once after the background.
+		 */
+		void write_version();
+
+		/**
 		 * @brief Writes emergency indicator to the disaply
 		 * @param has_emergency - Whether there is an emergency or not.
 		*/

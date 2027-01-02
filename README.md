@@ -130,6 +130,8 @@ test/run_tests.sh
 
 [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs the same script (job `host-tests`) and compiles the sketch for the ESP32 (job `firmware-build`, core and libraries as in the table above) on every pull request and every push to `master`. The compiled `.bin` is kept as a build artifact for 14 days.
 
+Versions, build numbers and the release steps are described in [`Releasing.md`](Releasing.md). The version is shown in the startup log, and `test/tests/test_version_scripts.py` tests the scripts that make it.
+
 Pull the current `master` before you flash. The firmware and the bridge are developed together, and an older build can behave differently from what the bridge expects (for example in the spindle handling).
 
 ## Configuration

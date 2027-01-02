@@ -473,8 +473,9 @@ static void format_fixed3(float v, char* out, size_t n)
  */
 void DISPLAY_Wheel::write_version()
 {
+    // Y is the row of the text in the lower status bar (the one with the WiFi message), so the two line up.
     // The strip is 13 pixels high, its right end is at x=131 and its left end curves in from x=30 (top) to x=14 (bottom).
-    constexpr int16_t X = 38, Y = 115, W = 90;
+    constexpr int16_t X = 38, Y = 114, W = 90;
 
     // FW_BUILD_COMMIT is the short commit, followed by * if there were uncommitted changes.
     char hash[12];

@@ -31,7 +31,11 @@ Master of the two handwheel repos is meant to be protected by a ruleset that req
 ## Releases
 
 - Bridge: bump the version in a PR, merge, then `npm publish`. Right after publishing, `npm update -g` can answer 404 for the tarball for a few minutes (registry propagation). Wait, or install the exact version.
-- Firmware: GitHub release with the merged `.bin` (and optionally the `.elf`). Release title and notes in `templates/release-notes.md`.
+- Firmware: versions are major.minor.patch.build+commit (`Releasing.md` in the firmware repo has the full steps; `CLAUDE.md` has the short rules).
+  - Never edit `version.h` in a feature or fix. Only `release.py` changes it, in a release PR that contains nothing else (`release/vX.Y.Z`, commit `chore(release): X.Y.Z`). Choose `patch` for fixes, `minor` for features, `major` for breaking changes.
+  - After he merges it, on an updated `master`: `python release.py tag`, then he pushes the tag. Tags are never moved or deleted once pushed; a fault found later gets a patch release.
+  - `build_number.py` runs before every build (VS Code prebuild, or by hand in the Arduino IDE). It needs full git history. `version_build.h` is never committed.
+  - Then the GitHub release with the `.bin` built from the tag (and optionally the `.elf`). Release title and notes in `templates/release-notes.md`: New, Fixed, Known limits, Updating.
 - Docs: images referenced from README files must exist; check every relative link with a script before handing over.
 
 ## Git hygiene he has asked for

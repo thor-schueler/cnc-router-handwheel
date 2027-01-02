@@ -271,8 +271,8 @@ bool Config::StartConfigMode()
 /**
  * @brief Starts the access point at the ESP, access point only (no station), and the configuration web server on it.
  * Hosts a website at root (/) to configure the local WiFi. Writes the configuration to the EEPROM of the ESP.
- * The wheel does not connect to any WiFi while the access point is on; after the new WiFi information is saved, restart 
- * the wheel to join it.
+ * The wheel does not connect to any WiFi while the access point is on, except that main.cpp tries the stored WiFi again from
+ * time to time while nobody uses the wheel (TryJoinFromAP). After new WiFi information is saved, restart the wheel to join it.
  */
 void Config::StartAP()
 {
@@ -290,6 +290,31 @@ void Config::StartAP()
   Logger.Info_f(F("AP Passkey: %s"), asecret);
 
   this->StartServer();
+}
+
+/**
+ * @brief Tries to leave the access point for the stored WiFi. See the declaration.
+ */
+bool Config::TryJoinFromAP()
+{
+  if(this->ssid.isEmpty()) return false;
+
+  Logger.Info_f(F("Access point mode: trying to join WiFi %s as a station..."), this->ssid.c_str());
+  WiFi.softAPdisconnect(true);                    // the access point only; the web server is not touched
+  this->wifi_ap_on = false;
+  WiFi.mode(WIFI_STA);
+  this->ApplyWifiSleep();
+  for(int attempt = 0; attempt < STA_JOIN_ATTEMPTS && !WiFi.isConnected(); attempt++) this->Connect_Wifi();
+  if(WiFi.isConnected())
+  {
+    Logger.Info_f(F("Joined WiFi %s. Configuration page at http://%s/"), this->ssid.c_str(), WiFi.localIP().toString().c_str());
+    return true;
+  }
+
+  Logger.Error_f(F("Could not join WiFi %s. Starting the access point again."), this->ssid.c_str());
+  WiFi.disconnect(true, false);                   // keep the stored credentials
+  this->StartAP();                                // the server is already running, StartServer() does nothing
+  return false;
 }
 
 /**

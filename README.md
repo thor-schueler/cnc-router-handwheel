@@ -108,6 +108,7 @@ The firmware is an Arduino sketch (`cnc-router-handwheel.ino` is an empty stub, 
 |:--|:--|
 | Board package | **esp32 Arduino core 3.3.0 or newer** (`esp32:esp32:esp32`) |
 | Libraries | Async TCP 3.4.10, ESP Async WebServer 3.10.3, PCF8575 library 2.0.1 (Renzo Mischianti), ArduinoJson 6.21.0 |
+| Board options | `PartitionScheme=custom` (uses the `partitions.csv` of the sketch) and `FlashSize=8M`, as in the `fqbn` of `sketch.yaml` |
 | Partition table | [`partitions.csv`](partitions.csv): 4 MB application, SPIFFS, NVS and a core dump partition |
 
 [`sketch.yaml`](sketch.yaml) holds the board and library list for the Arduino CLI:

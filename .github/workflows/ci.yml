@@ -55,7 +55,7 @@ jobs:
           arduino-cli lib install "Async TCP@3.4.10" "ESP Async WebServer@3.10.3" "PCF8575 library@2.0.1" "ArduinoJson@6.21.0"
 
       - name: Compile the firmware
-        run: arduino-cli compile --fqbn esp32:esp32:esp32 --warnings default --output-dir build .
+        run: arduino-cli compile --fqbn esp32:esp32:esp32:PartitionScheme=custom,FlashSize=8M --warnings default --output-dir build .
 
       - name: Keep the firmware image
         uses: actions/upload-artifact@v4

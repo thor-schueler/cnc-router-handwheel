@@ -1,7 +1,7 @@
 profiles:
   esp32:
     notes: Firmware for CNC Router Handwheel
-    fqbn: esp32:esp32:esp32
+    fqbn: esp32:esp32:esp32:PartitionScheme=custom,FlashSize=8M
     libraries:
       - "Async TCP (3.4.10)"
       - "ESP Async WebServer (3.10.3)"

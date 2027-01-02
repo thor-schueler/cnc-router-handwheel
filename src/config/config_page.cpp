@@ -6,6 +6,27 @@
 #include "pwa_assets.h"
 #include "../logging/SerialLogger.h"
 
+/**
+ * @brief Allocator for the JSON documents of the configuration. ArduinoJson 7 takes memory for a document as it grows, 
+ * and the internal heap of the wheel is small (see the note below), so the documents go to PSRAM. Internal memory is the 
+ * fallback for a board without PSRAM.
+ */
+struct JsonPsramAllocator : ArduinoJson::Allocator
+{
+  void* allocate(size_t size) override
+  {
+    void* p = heap_caps_malloc(size, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+    return p != nullptr ? p : heap_caps_malloc(size, MALLOC_CAP_8BIT);
+  }
+  void deallocate(void* pointer) override { heap_caps_free(pointer); }
+  void* reallocate(void* pointer, size_t new_size) override
+  {
+    void* p = heap_caps_realloc(pointer, new_size, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+    return p != nullptr ? p : heap_caps_realloc(pointer, new_size, MALLOC_CAP_8BIT);
+  }
+};
+static JsonPsramAllocator json_allocator;
+
 #define STA_JOIN_ATTEMPTS 2     // tries (about 10 seconds each) to join the stored WiFi before falling back to the access point
 
 const char *assid = ACCESS_POINT_NAME;
@@ -519,7 +540,7 @@ void Config::read_values_from_eeprom(bool print)
   {
     if(print)Logger.Info(F("Found valid EEPROM block"));
     String s = read_string_from_eeprom(pos, &pos);
-    DynamicJsonDocument d = DynamicJsonDocument(EEPROM_SIZE);
+    JsonDocument d(&json_allocator);
     deserializeJson(d, s);
     this->enable_wifi = d["enable_wifi"]; 
     this->enable_bt = d["enable_bt"];
@@ -598,7 +619,7 @@ void Config::write_values_to_eeprom()
   }
   int pos = write_string_to_eeprom(0, "OK");
 
-  DynamicJsonDocument config = DynamicJsonDocument(EEPROM_SIZE);
+  JsonDocument config(&json_allocator);
   config["enable_wifi"] = this->enable_wifi;
   config["enable_bt"] = this->enable_bt;
   config["wifi_sleep"] = this->wifi_sleep;
@@ -618,7 +639,7 @@ void Config::write_values_to_eeprom()
   JsonArray commands = config["commands"].to<JsonArray>();
   for(int i=0; i<12; i++)
   {
-    JsonObject command = commands.createNestedObject();
+    JsonObject command = commands.add<JsonObject>();
     command["c"] = this->Commands[i]._command_on;
     command["cn"] = this->Commands[i]._name_on;
     command["ca"] = this->Commands[i]._command_off;

@@ -52,7 +52,7 @@ jobs:
 
       - name: Install the libraries from sketch.yaml
         run: |
-          arduino-cli lib install "Async TCP@3.4.10" "ESP Async WebServer@3.10.3" "PCF8575 library@2.0.1" "ArduinoJson@6.21.0"
+          arduino-cli lib install "Async TCP@3.4.10" "ESP Async WebServer@3.10.3" "PCF8575 library@2.0.1" "ArduinoJson@7.4.3"
 
       - name: Compile the firmware
         run: arduino-cli compile --fqbn esp32:esp32:esp32:PSRAM=enabled,PartitionScheme=custom,FlashSize=8M,LoopCore=1,EventsCore=0 --warnings default --output-dir build .

@@ -34,10 +34,11 @@ int main(){
   bt.client=true; for(int k=0;k<12;k++) h.service(); bt.out.clear(); Serial.out.clear();   // history so far goes out first
   h.Info("to bt"); assert(std::regex_match(lines(bt.out)[0],m,pre) && m[2]=="to bt" && lines(Serial.out).size()==1); Serial.out.clear(); bt.out.clear();
   h.set_mirror_to_serial(false); h.Info("bt only"); assert(Serial.out.empty() && !bt.out.empty()); bt.out.clear();
-  // slow BT: a slow write starts a back-off; commands still go out, log lines wait in the ring and arrive later, in order
+  // slow BT: a slow write starts a back-off; commands are dropped (a late jog is worse than none), the e-stop still goes out, log lines wait in the ring and arrive later, in order
   bt.client=true; bt.slow_ms=80; h.Info("slow one"); bt.slow_ms=0; bt.out.clear();
   h.Info("waits 1"); h.Info("waits 2"); assert(bt.out.empty() && h.bt_pending_logs()==2);
-  h.write_line("G0X3"); assert(bt.out=="G0X3\n"); bt.out.clear();
+  { uint32_t dc=h.dropped_commands(); h.write_line("G0X3"); assert(bt.out.empty() && h.dropped_commands()==dc+1); }
+  h.write_realtime("!",1); assert(bt.out=="!"); bt.out.clear();
   g_ms+=1100; h.service(); { auto v=lines(bt.out); assert(v.size()==2 && v[0].find("waits 1")!=std::string::npos && v[1].find("waits 2")!=std::string::npos); }
   assert(h.bt_pending_logs()==0); bt.out.clear(); bt.client=false; h.set_mirror_to_serial(true); Serial.out.clear();
   // history: boot logs before any client exist are delivered when one connects, once, in order
@@ -66,7 +67,7 @@ int main(){
   // SetSpeed
   h.SetSpeed(230400); assert(Serial.begins==2 && Serial.ends==0+1-1+Serial.ends && Serial.baud==230400 && g_uart_baud==230400 && g_uart_sclk==7 && Serial.flushes==1);
   // concurrency: logs, commands and status from several threads, every line must arrive intact
-  Serial.out.clear(); 
+  Serial.out.clear(); uint32_t dc0=h.dropped_commands(), dl0=h.dropped_logs();
   std::vector<std::thread> th;
   for(int t=0;t<4;t++) th.emplace_back([&,t]{ for(int i=0;i<2000;i++){ 
       if(t==0) h.write_linef(HostLink::Kind::Command,"$J=G21G91X+0.0010F2000 #%d",i);
@@ -78,7 +79,7 @@ int main(){
              err(R"(; \d{4}/\d{1,2}/\d{1,2} \d\d:\d\d:\d\d \[ERROR\] q{200} \d+)"), st(R"(\(MSG, \[HW:bat=74,st=ok,heap=\d+\]\))");
   int n=0,bad=0; for(auto& x: lines(Serial.out)){ n++; if(!(std::regex_match(x,jog)||std::regex_match(x,inf)||std::regex_match(x,err)||std::regex_match(x,st))) bad++; }
   printf("lines=%d malformed=%d dropped_logs=%u dropped_cmds=%u\n",n,bad,h.dropped_logs(),h.dropped_commands());
-  assert(bad==0 && h.dropped_commands()==0 && n+h.dropped_logs()==8000);
+  assert(bad==0 && h.dropped_commands()==dc0 && n+(h.dropped_logs()-dl0)==8000);
   // concurrency again, now with a Bluetooth client: its log lines must be intact and each thread's lines in order
   bt.out.clear(); Serial.out.clear(); bt.client=true; for(int k=0;k<20;k++) h.service(); bt.out.clear();   // drain the history of the test above
   { std::vector<std::thread> t2; for(int tt=1;tt<=3;tt++) t2.emplace_back([&,tt]{ for(int i=0;i<1500;i++){ h.Info_f(F("T%d seq %d"),tt,i); if(i%50==0) h.service(); } });

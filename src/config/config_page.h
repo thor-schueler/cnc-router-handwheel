@@ -90,6 +90,14 @@ class Config
     void StartAP();
 
     /**
+     * @brief While the access point is serving the page: stops it, tries to join the stored WiFi as a station and, if
+     * that does not work, starts the access point again. The caller makes sure nobody is using the access point. 
+     * The web server keeps running throughout and serves on whichever interface is up.
+     * @return true if the wheel is now connected to the WiFi (the access point is off), false if the access point is on again
+     */
+    bool TryJoinFromAP();
+
+    /**
      * @brief Registers the routes of the configuration page and starts the web server (once). Works in station and 
      * access point mode.
      */

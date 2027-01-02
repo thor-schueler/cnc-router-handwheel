@@ -37,7 +37,9 @@
 
 #define AP_ENABLE_PIN 5
 #define WIFI_TASK_STACK 2560
+#define AP_RETRY_STACK 3072             // retry_WiFi_from_AP: the same work as the connector task, plus starting the access point
 #define WIFI_RETRY_ROUND_MS 5000        // pause between rounds of connection attempts
+#define AP_RETRY_MS 120000              // in access point mode: how long nobody has used the wheel before it tries the WiFi again
 #define TIME_RETRY_MS 60000             // pause between requests to the time server when it did not answer
 #define LOW_HEAP_BYTES (12 * 1024)  // free internal heap below this makes the status "warn". Not a percentage: Bluetooth and
                                     // Wi-Fi permanently take most of the heap (about 26 KB free after the boot, 20 KB with a
@@ -60,8 +62,9 @@ TaskHandle_t wifi_task = NULL;
 BluetoothSerial bt;
 static bool has_wifi = true;
 static bool config_mode = false;
-static bool ap_only = false;       // configuration mode fell back to the access point: no WiFi station, so no connector task
+static bool ap_only = false;       // configuration mode fell back to the access point: no WiFi station, so no connector task (until retry_WiFi_from_AP joins the WiFi)
 static volatile bool wifi_paused = false;   // the WiFi station is down on purpose while a Bluetooth client is connected
+static TaskHandle_t ap_retry_task = NULL;
 
 /**
  * @brief Logs the heap: free internal heap now, the lowest it has been, and the largest block that could be 
@@ -89,7 +92,7 @@ static void log_heap(const char* what)
  *   - It resumes after no Bluetooth client has been seen for config.wifi_resume_after_s. The delay keeps a Bluetooth link 
  *     that comes and goes from taking WiFi down and up all the time.
  * Pausing stops the station only. The web server keeps its routes and its listening socket and serves again 
- * once WiFi is back. The access point mode has no connector task and is not affected.
+ * once WiFi is back. The access point mode has no connector task and is not affected (until retry_WiFi_from_AP has joined the WiFi).
  * @param args - Task arguments 
  */
 void connect_WiFi(void* args)
@@ -272,6 +275,55 @@ SET_LOOP_TASK_STACK_SIZE(4096);
 #endif
 
 /**
+ * @brief Starts the task that keeps the WiFi connected (and sets the time).
+ */
+static void start_wifi_connector()
+{
+  xTaskCreatePinnedToCore(connect_WiFi, "wificonnector", WIFI_TASK_STACK, NULL, 1, &wifi_task, 1);
+  StackWatch::add("wificonnector", wifi_task, WIFI_TASK_STACK);
+}
+
+/**
+ * @brief Task for the access point mode of the configuration mode: the wheel fell back to the access point because the 
+ * stored WiFi was not there (or did not answer in time), for example because the router was still starting. It tries 
+ * that WiFi again every AP_RETRY_MS, but only while the wheel is not being used:
+ *   - nobody is connected to the access point (the configuration page may be open), and
+ *   - no Bluetooth client is connected (a host is using the wheel).
+ * Any use restarts the wait. A try takes the access point down for up to about 20 seconds. If it fails the access point 
+ * comes back. If it works the wheel continues as it would have after a normal start: the connector task keeps the WiFi 
+ * up, and this task ends.
+ * @param args - Task arguments
+ */
+void retry_WiFi_from_AP(void* args)
+{
+  uint32_t since = millis();                      // when the wait for the next try started
+  while(true)
+  {
+    vTaskDelay(pdMS_TO_TICKS(1000));
+    uint32_t now = millis();
+    if(WiFi.softAPgetStationNum() > 0 || bt.hasClient())
+    {
+      since = now;
+      continue;
+    }
+    if(now - since < AP_RETRY_MS) continue;
+
+    if(wheel != NULL) wheel->write_status_message(F("Trying to join WiFi %s..."), config.ssid.c_str());
+    if(config.TryJoinFromAP())
+    {
+      ap_only = false;
+      if(wheel != NULL) wheel->write_status_message(F("Wifi connected to %s: %s"), config.ssid.c_str(), WiFi.localIP().toString().c_str());
+      start_wifi_connector();
+      break;
+    }
+    if(wheel != NULL) wheel->write_status_message(F("Access point %s: http://%s/ (WiFi %s not available)"), WiFi.softAPSSID().c_str(), WiFi.softAPIP().toString().c_str(), config.ssid.c_str());
+    since = millis();
+  }
+  ap_retry_task = NULL;
+  vTaskDelete(NULL);
+}
+
+/**
  * @brief Performs system setup activities, including connecting to WIFI, setting time, obtaining the IoTHub info 
  * from DPS if necessary and connecting the IoTHub. Use this method to also register various delegates and command
  * handlers.
@@ -359,8 +411,7 @@ void setup()
   // only while the access point is serving the page: connecting would bring the station up next to it again.
   if(config.enable_wifi && !ap_only)
   {
-    xTaskCreatePinnedToCore(connect_WiFi, "wificonnector", WIFI_TASK_STACK, NULL, 1, &wifi_task, 1);
-    StackWatch::add("wificonnector", wifi_task, WIFI_TASK_STACK);
+    start_wifi_connector();
     vTaskDelay(pdMS_TO_TICKS(3000));
       // this delay is critical to give the BT stack enough time to initialize before we start initializing WiFi.
       // these two cannot initialize in parallel, at least not without significant refactoring of the code and 
@@ -379,6 +430,14 @@ void setup()
     Logger.Info_f(F("Free heap: %d"), ESP.getFreeHeap()); 
   }
   
+  // In access point mode the WiFi is tried again from time to time while the wheel is not in use. It starts after Bluetooth
+  // is up, because WiFi and Bluetooth must not initialise at the same time. Without stored credentials there is nothing to try.
+  if(ap_only && config.enable_wifi && !config.ssid.isEmpty())
+  {
+    // Not added to StackWatch: the task ends itself once the WiFi is joined, and StackWatch cannot forget a task.
+    xTaskCreatePinnedToCore(retry_WiFi_from_AP, "apretry", AP_RETRY_STACK, NULL, 1, &ap_retry_task, 1);
+  }
+
   ConnectionMonitor::get_instance()->set_wheel_instance(wheel);
   BatteryGauge::set_wheel_instance(wheel);
   StackWatch::add("loop", NULL, getArduinoLoopTaskStackSize());
